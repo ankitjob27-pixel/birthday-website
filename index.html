@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Birthday Sukha 💖</title>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+body{
+  margin:0;
+  font-family:'Comic Sans MS',cursive,sans-serif;
+  overflow-x:hidden;
+}
+
+/* COMMON */
+.page{
+  display:none;
+  min-height:100vh;
+  text-align:center;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  position:relative;
+}
+.page.active{display:flex}
+
+/* BUTTON */
+.magic-btn{
+  background:linear-gradient(135deg,#ff2f92,#ff7ac8);
+  border:none;
+  padding:15px 40px;
+  border-radius:40px;
+  font-size:1.1em;
+  color:white;
+  cursor:pointer;
+  margin-top:25px;
+  transition:.3s;
+}
+.magic-btn:hover{transform:scale(1.1)}
+
+.final-btn{
+  padding:12px 30px;
+  font-size:1em;
+  margin:40px auto;
+}
+
+.glow{
+  text-shadow:0 0 10px #ff2f92,0 0 30px hotpink;
+}
+
+/* LOADING */
+#loadingPage{color:#fff;overflow:hidden}
+.loading-video{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  z-index:-2;
+}
+#loadingPage::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,0.4);
+  z-index:-1;
+}
+
+/* COUNTDOWN */
+#countdownPage{background:linear-gradient(135deg,#ff9a9e,#fad0c4)}
+#countNumber{font-size:6rem;color:white}
+
+.candle{width:20px;height:60px;background:white;border-radius:5px;margin:auto}
+.flame{
+  width:20px;height:20px;background:orange;
+  border-radius:50%;
+  animation:flicker .5s infinite;
+}
+@keyframes flicker{50%{transform:scale(1.2)}}
+.hidden{display:none}
+
+/* PAGE 1 */
+.bg-video{
+  position:fixed;
+  inset:0;
+  width:100%;height:100%;
+  object-fit:cover;
+  z-index:-1;
+}
+.page1-content{
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+}
+.profile-wrapper{
+  width:180px;height:180px;
+  border-radius:50%;
+  padding:6px;
+  background:linear-gradient(135deg,#ff2f92,#ff9a9e);
+  box-shadow:0 0 30px hotpink;
+}
+.profile-wrapper img{
+  width:100%;height:100%;
+  border-radius:50%;
+  object-fit:cover;
+  border:4px solid white;
+}
+.birthday-title{color:#ff2f92;font-size:3.2em}
+.birthday-date{color:white;font-size:1.5em}
+
+/* ================= PAGE 2 BEAUTIFUL ================= */
+
+#page2{padding:70px 20px}
+.page2-video{
+  position:fixed;
+  inset:0;
+  width:100%;height:100%;
+  object-fit:cover;
+  z-index:-1;
+  filter:brightness(.4);
+}
+
+.photo-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:35px;
+  max-width:1200px;
+  margin:60px auto;
+}
+
+.photo-card{
+  background:rgba(255,255,255,.18);
+  backdrop-filter:blur(10px);
+  border-radius:30px;
+  overflow:hidden;
+  box-shadow:0 25px 50px rgba(0,0,0,.45);
+  opacity:0;
+  transform:translateY(40px) scale(.9);
+  animation:cardIn 1.2s forwards;
+}
+
+@keyframes cardIn{
+  to{
+    opacity:1;
+    transform:translateY(0) scale(1);
+  }
+}
+
+.photo-card img{
+  width:100%;
+  height:240px;
+  object-fit:cover;
+  transition:.6s;
+  cursor:pointer;
+}
+.photo-card:hover img{
+  transform:scale(1.08);
+}
+
+.photo-msg{
+  padding:18px;
+  font-size:1.05em;
+  color:#ffe6f2;
+  line-height:1.6;
+  animation:textFade 1.5s ease forwards;
+}
+
+@keyframes textFade{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.photo-msg span{
+  display:block;
+  margin-top:8px;
+  font-size:.9em;
+  color:#ffd1ea;
+  font-style:italic;
+}
+
+/* IMAGE MODAL */
+#imgModal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.85);
+  justify-content:center;
+  align-items:center;
+  z-index:999;
+}
+#imgModal img{
+  max-width:90%;
+  max-height:90%;
+  border-radius:20px;
+}
+
+/* PAGE 3 */
+#page3{
+  background:linear-gradient(135deg,#ff2f92,#764ba2);
+  color:white;
+}
+#message-box{
+  background:rgba(255,255,255,.25);
+  padding:40px;
+  border-radius:25px;
+  max-width:800px;
+  box-shadow:0 0 40px hotpink;
+}
+</style>
+</head>
+
+<body>
+
+<audio id="bgMusic" loop>
+  <source src="birthday-music.mp3">
+</audio>
+
+<!-- LOADING -->
+<div id="loadingPage" class="page active">
+  <video class="loading-video" autoplay muted loop>
+    <source src="loading.mp4">
+  </video>
+  <h1>🎉 Something special is loading... 🎉</h1>
+  <button class="magic-btn" id="startBtn">Click to Begin</button>
+</div>
+
+<!-- COUNTDOWN -->
+<div id="countdownPage" class="page">
+  <h1 class="glow">🎂 Get Ready 🎂</h1>
+  <div id="countNumber">3</div>
+  <div id="cake" class="hidden">
+    <div class="flame" id="flame"></div>
+    <div class="candle"></div>
+    <button class="magic-btn" onclick="blowCandle()">💨 Blow Candle</button>
+  </div>
+</div>
+
+<!-- PAGE 1 -->
+<div id="page1" class="page">
+  <video class="bg-video" autoplay muted loop>
+    <source src="colorful.mp4">
+  </video>
+  <div class="page1-content">
+    <h1 class="birthday-title glow">🎉 Happy Birthday Sukha 💖</h1>
+    <div class="profile-wrapper">
+      <img src="images/photo.jpg">
+    </div>
+    <div class="birthday-date">📅 12 January</div>
+    <button class="magic-btn" onclick="celebrate(2)">🎁 Let’s Celebrate</button>
+  </div>
+</div>
+
+<!-- PAGE 2 -->
+<div id="page2" class="page">
+  <video class="page2-video" autoplay muted loop>
+    <source src="colorful.mp4">
+  </video>
+
+  <h2 class="glow" style="color:#ffb6e6">
+    📸 Our Beautiful Memories Together 💕
+  </h2>
+
+  <div class="photo-grid">
+
+    <div class="photo-card">
+      <img src="images/photo1.jpg">
+      <div class="photo-msg">
+        🌸 Keep Shine
+        <span>— Pure happiness</span>
+      </div>
+    </div>
+
+    <div class="photo-card">
+      <img src="images/photo2.jpg">
+      <div class="photo-msg">
+        Live Long
+        <span>— Always grateful</span>
+      </div>
+    </div>
+
+    <div class="photo-card">
+      <img src="images/photo9.jfif">
+      <div class="photo-msg">
+        ✨  Saheliiiii Always
+        <span>— Heart of gold</span>
+      </div>
+    </div>
+
+    <div class="photo-card">
+      <img src="images/photo4.jpg">
+      <div class="photo-msg">
+        🌈 Laughter
+        <span>— Best </span>
+      </div>
+    </div>
+
+    <div class="photo-card">
+      <img src="images/photo3.jpg">
+      <div class="photo-msg">
+        🌷 You bring peace and joy wherever you go
+        <span>— Sukh </span>
+      </div>
+    </div>
+
+    <div class="photo-card">
+      <img src="images/photo8.jfif">
+      <div class="photo-msg">
+        💫 Here’s to many more memories together
+        <span>— Forever & always</span>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="magic-btn final-btn" onclick="celebrate(3)">
+    💌 Final Surprise
+  </button>
+</div>
+
+<!-- PAGE 3 -->
+<div id="page3" class="page">
+  <div id="message-box">
+    <h2 class="glow">💖 From My Heart</h2>
+   <p style="font-size: 1.5em; color: #4b145f; line-height: 1.7; font-weight: 600;"> You are truly one of a kind 💖 — always kind, caring, and ready to help whenever anyone needs 🌟.<br> May your day be filled with laughter 😂, love ❤️, and all the happiness you bring to others 🌈.<br> Keep being your wonderful self 🌸, chasing your dreams 💫, and spreading joy everywhere you go 🌻.<br> Here’s to more adventures, smiles 😄, and unforgettable memories 📸🎁! </p>
+    <button class="magic-btn" onclick="goToPage(1)">Replay 🔄</button>
+  </div>
+</div>
+
+
+<div id="imgModal" onclick="closeModal()">
+  <img id="modalImg">
+</div>
+
+<script>
+const startBtn=document.getElementById("startBtn");
+const countdownPage=document.getElementById("countdownPage");
+const countNumber=document.getElementById("countNumber");
+const cake=document.getElementById("cake");
+const flame=document.getElementById("flame");
+const bgMusic=document.getElementById("bgMusic");
+const imgModal=document.getElementById("imgModal");
+const modalImg=document.getElementById("modalImg");
+
+startBtn.onclick=()=>{
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  countdownPage.classList.add("active");
+  startCountdown();
+};
+
+function startCountdown(){
+  let c=3;
+  countNumber.innerText=c;
+  const t=setInterval(()=>{
+    c--;
+    if(c>0) countNumber.innerText=c;
+    else{
+      clearInterval(t);
+      countNumber.innerText="🎉";
+      cake.classList.remove("hidden");
+    }
+  },1000);
+}
+
+function blowCandle(){
+  flame.style.display="none";
+  confetti({particleCount:200,spread:80});
+  setTimeout(()=>goToPage(2),1200);
+}
+
+function goToPage(p){
+  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+  document.getElementById("page"+p).classList.add("active");
+
+  if(p===2){
+    bgMusic.play();
+    autoScroll();
+    autoClickImages();
+  }
+}
+
+function celebrate(p){
+  confetti({particleCount:150,spread:70});
+  goToPage(p);
+}
+
+/* AUTO SCROLL */
+function autoScroll(){
+  let y=0;
+  const s=setInterval(()=>{
+    window.scrollTo(0,y);
+    y+=2;
+    if(y>document.body.scrollHeight) clearInterval(s);
+  },20);
+}
+
+/* AUTO IMAGE OPEN */
+function autoClickImages(){
+  const imgs=document.querySelectorAll(".photo-card img");
+  let i=0;
+  function next(){
+    if(i>=imgs.length) return;
+    openModal(imgs[i].src);
+    setTimeout(()=>{
+      closeModal();
+      i++;
+      setTimeout(next,400);
+    },1800);
+  }
+  setTimeout(next,1200);
+}
+
+function openModal(src){
+  modalImg.src=src;
+  imgModal.style.display="flex";
+}
+function closeModal(){
+  imgModal.style.display="none";
+}
+</script>
+
+</body>
+</html>
